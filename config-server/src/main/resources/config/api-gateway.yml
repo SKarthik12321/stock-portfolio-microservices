@@ -1,0 +1,114 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**,/oauth2/**
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+        - id: portfolio-service
+          uri: lb://portfolio-service
+          predicates:
+            - Path=/api/portfolios/**,/api/holdings/**
+        - id: price-fetcher-service
+          uri: lb://price-fetcher-service
+          predicates:
+            - Path=/api/prices/**
+        - id: alert-service
+          uri: lb://alert-service
+          predicates:
+            - Path=/api/alerts/**
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**
+        - id: report-service
+          uri: lb://report-service
+          predicates:
+            - Path=/api/reports/**
+        # ─── Swagger API-doc aggregation routes ────────────────────────────────
+        - id: auth-service-docs
+          uri: lb://auth-service
+          predicates:
+            - Path=/auth-service/v3/api-docs
+          filters:
+            - RewritePath=/auth-service/v3/api-docs, /v3/api-docs
+        - id: user-service-docs
+          uri: lb://user-service
+          predicates:
+            - Path=/user-service/v3/api-docs
+          filters:
+            - RewritePath=/user-service/v3/api-docs, /v3/api-docs
+        - id: portfolio-service-docs
+          uri: lb://portfolio-service
+          predicates:
+            - Path=/portfolio-service/v3/api-docs
+          filters:
+            - RewritePath=/portfolio-service/v3/api-docs, /v3/api-docs
+        - id: price-fetcher-service-docs
+          uri: lb://price-fetcher-service
+          predicates:
+            - Path=/price-fetcher-service/v3/api-docs
+          filters:
+            - RewritePath=/price-fetcher-service/v3/api-docs, /v3/api-docs
+        - id: alert-service-docs
+          uri: lb://alert-service
+          predicates:
+            - Path=/alert-service/v3/api-docs
+          filters:
+            - RewritePath=/alert-service/v3/api-docs, /v3/api-docs
+        - id: notification-service-docs
+          uri: lb://notification-service
+          predicates:
+            - Path=/notification-service/v3/api-docs
+          filters:
+            - RewritePath=/notification-service/v3/api-docs, /v3/api-docs
+        - id: report-service-docs
+          uri: lb://report-service
+          predicates:
+            - Path=/report-service/v3/api-docs
+          filters:
+            - RewritePath=/report-service/v3/api-docs, /v3/api-docs
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+
+jwt:
+  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+
+springdoc:
+  swagger-ui:
+    urls-primary-name: Auth Service
+    urls:
+      - name: Auth Service
+        url: /auth-service/v3/api-docs
+      - name: User Service
+        url: /user-service/v3/api-docs
+      - name: Portfolio Service
+        url: /portfolio-service/v3/api-docs
+      - name: Price Fetcher Service
+        url: /price-fetcher-service/v3/api-docs
+      - name: Alert Service
+        url: /alert-service/v3/api-docs
+      - name: Notification Service
+        url: /notification-service/v3/api-docs
+      - name: Report Service
+        url: /report-service/v3/api-docs
